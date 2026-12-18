@@ -65,6 +65,9 @@ def analyze_teslacam(root: Path) -> int:
 
     for folder_name in EXPECTED_SUBDIRS:
         analyze_folder(folder_name, root / folder_name)
+    decrypted = root / "DecryptedClips"
+    if decrypted.is_dir():
+        analyze_folder("DecryptedClips", decrypted)
     return 0
 
 
