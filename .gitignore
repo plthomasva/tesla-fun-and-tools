@@ -1,0 +1,20 @@
+# Python & OS artifacts
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+Thumbs.db
+
+# Generated or copyrighted media & Light Show outputs
+*.mp3
+*.wav
+*.fseq
+*.mp4
+preview.html
+
+# Cloned 3rd-party tools (fetched via setup, not duplicated)
+vendor/
+*_staging/
+LightShow/
+Boombox/
