@@ -58,6 +58,24 @@ class AnalyzeTeslaCamTests(unittest.TestCase):
             self.assertIn("user_interaction_dashcam_icon_tapped", out)
             self.assertIn("parse_error:expected JSON object", out)
 
+    def test_decrypted_clips_included_when_present(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dec_dir = root / "DecryptedClips" / "2026-01-02_10-00-00"
+            dec_dir.mkdir(parents=True)
+            (dec_dir / "event.json").write_text(
+                json.dumps({"reason": "sentry_aware_object_detection", "camera": "0", "city": "Dallas"}),
+                encoding="utf-8",
+            )
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = analyze_teslacam(root)
+            out = buf.getvalue()
+            self.assertEqual(rc, 0)
+            self.assertIn("=== DecryptedClips (1 event.json files) ===", out)
+            self.assertIn("sentry_aware_object_detection", out)
+
 
 if __name__ == "__main__":
     unittest.main()

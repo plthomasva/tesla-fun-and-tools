@@ -24,7 +24,9 @@ if (-not (Test-Path $VendorDir)) {
 
 $PythonExe = Join-Path $VendorDir ".venv\Scripts\python.exe"
 $DecryptScript = Join-Path $VendorDir "tesla_dashcam_decrypt.py"
-$FfmpegExe = (& python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
+$RepoPython = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+$HostPython = if (Test-Path $RepoPython) { $RepoPython } else { "python" }
+$FfmpegExe = (& $HostPython -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())").Trim()
 
 $EncryptedDir = Join-Path $ArchiveRoot "EncryptedClips"
 $DecryptedDir = Join-Path $ArchiveRoot "DecryptedClips"
@@ -68,7 +70,29 @@ foreach ($DecFile in $DecryptedFiles) {
     }
 }
 
+Write-Host "`n=== Step 3: Syncing companion event.json metadata files ===" -ForegroundColor Cyan
+$EventFiles = Get-ChildItem -Path $EncryptedDir -Recurse -File -Filter "event.json"
+$SyncedEventsCount = 0
+
+foreach ($EventFile in $EventFiles) {
+    $RelPath = $EventFile.FullName.Substring($EncryptedDir.Length).TrimStart("\")
+    $DestEventFile = Join-Path $DecryptedDir $RelPath
+    $DestEventDir = Split-Path $DestEventFile -Parent
+
+    if (-not (Test-Path $DestEventDir)) {
+        continue
+    }
+
+    if ($KeepOriginals) {
+        Copy-Item -Path $EventFile.FullName -Destination $DestEventFile -Force
+    } else {
+        Move-Item -Path $EventFile.FullName -Destination $DestEventFile -Force
+    }
+    $SyncedEventsCount++
+}
+
 Write-Host "`n=== Summary ===" -ForegroundColor Green
 Write-Host "Verified decrypted MP4s : $VerifiedCount"
 Write-Host "Deleted encrypted files : $DeletedCount"
+Write-Host "Synced event.json files : $SyncedEventsCount"
 Write-Host "Failed verifications    : $FailedCount"
