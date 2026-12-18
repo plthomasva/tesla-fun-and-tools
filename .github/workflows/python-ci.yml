@@ -28,7 +28,10 @@ jobs:
           python -m pip install --only-binary :all: --require-hashes --no-deps -r requirements.txt
 
       - name: Compile Python scripts
-        run: python -m py_compile analyze_teslacam.py build_preview.py generate_blubury_sounds.py generate_lightshow.py
+        run: python -m py_compile analyze_teslacam.py build_preview.py generate_blubury_sounds.py generate_lightshow.py test_analyze_teslacam.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s . -p "test_*.py" -v
 
       - name: Smoke check CLI and runtime dependency
         run: |
